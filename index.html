@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☕ ChaiCSS — Utility-First CSS Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Base reset & theme ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --chai: #c17a2a;
+      --chai-dark: #7c4b0f;
+      --chai-light: #f5e6cf;
+      --chai-cream: #fdf6ec;
+      --ink: #1a1208;
+      --muted: #7a6a55;
+      --surface: #ffffff;
+      --border: #e8ddd0;
+      --code-bg: #1e1612;
+      --code-text: #f5e6cf;
+      --code-accent: #e8943a;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--chai-cream);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '☕';
+      position: absolute;
+      font-size: 32rem;
+      opacity: 0.04;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: slowSpin 60s linear infinite;
+    }
+    @keyframes slowSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .badge {
+      display: inline-block;
+      background: var(--chai-dark);
+      color: var(--chai-light);
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeDown 0.6s ease both;
+    }
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 7rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+    .hero-title span { color: var(--chai); }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 1.5rem auto 2.5rem;
+      font-weight: 400;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeDown 0.7s 0.3s ease both;
+    }
+    .btn {
+      padding: 0.85rem 2rem;
+      border-radius: 0.5rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--chai-dark);
+      color: var(--chai-cream);
+    }
+    .btn-primary:hover { background: var(--chai); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--chai-dark);
+      color: var(--chai-dark);
+    }
+    .btn-ghost:hover { background: var(--chai-light); transform: translateY(-2px); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Marquee strip ── */
+    .marquee-strip {
+      background: var(--chai-dark);
+      color: var(--chai-light);
+      padding: 0.6rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 30s linear infinite;
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-inner span { margin: 0 2rem; opacity: 0.7; }
+    .marquee-inner span.highlight { opacity: 1; color: #f5c97a; }
+
+    /* ── Section ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--chai);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Playground ── */
+    .playground {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 8px 40px -8px rgba(0,0,0,0.12);
+    }
+    .playground-header {
+      background: var(--code-bg);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .file-tab {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #8a7a65;
+    }
+
+    .playground-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 400px;
+    }
+    @media (max-width: 700px) { .playground-body { grid-template-columns: 1fr; } }
+
+    .code-pane {
+      background: var(--code-bg);
+      padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--code-text);
+      border-right: 1px solid #2e2218;
+      overflow-y: auto;
+    }
+    .code-pane .kw  { color: #c88040; }
+    .code-pane .cls { color: #f5c97a; }
+    .code-pane .val { color: #8fd8a0; }
+    .code-pane .cm  { color: #5e5040; font-style: italic; }
+    .code-pane .tag { color: #ef9f70; }
+    .code-pane .attr{ color: #88c4e0; }
+
+    .preview-pane {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: flex-start;
+      background: #fffdf9;
+    }
+    .preview-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ── Live editor ── */
+    .live-editor {
+      margin-top: 3rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 4px 24px -4px rgba(0,0,0,0.08);
+    }
+    .live-editor-header {
+      background: var(--chai-dark);
+      color: var(--chai-light);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600;
+    }
+    .live-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      background: #c17a2a;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+    .live-body { display: grid; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 700px) { .live-body { grid-template-columns: 1fr; } }
+    #live-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 1.5rem;
+      border: none;
+      border-right: 1.5px solid var(--border);
+      outline: none;
+      resize: none;
+      min-height: 220px;
+      background: #fefcf8;
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    #live-preview {
+      padding: 1.5rem;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Cheatsheet ── */
+    .cheatsheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    .cheat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .cheat-card-header {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .cheat-card-header .icon { font-size: 1rem; }
+    .cheat-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.5rem 1.25rem;
+      border-bottom: 1px solid #f0e8db;
+      font-size: 0.82rem;
+    }
+    .cheat-row:last-child { border-bottom: none; }
+    .cheat-cls {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--chai-dark);
+      background: var(--chai-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+    .cheat-val { color: var(--muted); font-size: 0.78rem; }
+
+    /* ── Demo showcase ── */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .demo-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .demo-card-inner { padding: 1.5rem; }
+    .demo-card-code {
+      background: var(--code-bg);
+      padding: 0.75rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #8a7a65;
+      line-height: 1.7;
+    }
+    .demo-card-code .c { color: var(--code-accent); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1.5px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║          HERO                ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="hero">
+  <div class="badge">v1.0.0 — JavaScript Only</div>
+  <h1 class="hero-title">☕ Chai<span>CSS</span></h1>
+  <p class="hero-sub">A utility-first CSS engine that scans your DOM and transforms <code>chai-*</code> class names into inline styles — no build step required.</p>
+  <div class="hero-cta">
+    <a href="#playground" class="btn btn-primary">Try the Playground</a>
+    <a href="#cheatsheet" class="btn btn-ghost">View Cheatsheet</a>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="highlight">chai-p-4</span><span>→ padding: 16px</span>
+    <span class="highlight">chai-bg-blue-500</span><span>→ background-color: #3b82f6</span>
+    <span class="highlight">chai-text-xl</span><span>→ font-size: 1.25rem</span>
+    <span class="highlight">chai-rounded-lg</span><span>→ border-radius: 0.5rem</span>
+    <span class="highlight">chai-flex</span><span>→ display: flex</span>
+    <span class="highlight">chai-font-bold</span><span>→ font-weight: 700</span>
+    <span class="highlight">chai-shadow-lg</span><span>→ box-shadow: 0 10px 15px…</span>
+    <span class="highlight">chai-text-center</span><span>→ text-align: center</span>
+    <span class="highlight">chai-w-full</span><span>→ width: 100%</span>
+    <span class="highlight">chai-opacity-50</span><span>→ opacity: 0.5</span>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <span class="highlight">chai-p-4</span><span>→ padding: 16px</span>
+    <span class="highlight">chai-bg-blue-500</span><span>→ background-color: #3b82f6</span>
+    <span class="highlight">chai-text-xl</span><span>→ font-size: 1.25rem</span>
+    <span class="highlight">chai-rounded-lg</span><span>→ border-radius: 0.5rem</span>
+    <span class="highlight">chai-flex</span><span>→ display: flex</span>
+    <span class="highlight">chai-font-bold</span><span>→ font-weight: 700</span>
+    <span class="highlight">chai-shadow-lg</span><span>→ box-shadow: 0 10px 15px…</span>
+    <span class="highlight">chai-text-center</span><span>→ text-align: center</span>
+    <span class="highlight">chai-w-full</span><span>→ width: 100%</span>
+    <span class="highlight">chai-opacity-50</span><span>→ opacity: 0.5</span>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║      HOW IT WORKS            ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="section">
+  <div class="section-label">How It Works</div>
+  <div class="section-title">Zero config.<br/>Pure JavaScript.</div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2.5rem;">
+    <div style="background: white; border: 1.5px solid var(--border); border-radius: 1rem; padding: 1.5rem;">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">🔍</div>
+      <h3 style="font-weight: 700; margin-bottom: 0.5rem;">1. Scan DOM</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">On <code>DOMContentLoaded</code>, ChaiCSS queries all elements with <code>chai-*</code> classes.</p>
+    </div>
+    <div style="background: white; border: 1.5px solid var(--border); border-radius: 1rem; padding: 1.5rem;">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">⚙️</div>
+      <h3 style="font-weight: 700; margin-bottom: 0.5rem;">2. Parse Classes</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Each class is tokenized and matched against utility patterns to produce style objects.</p>
+    </div>
+    <div style="background: white; border: 1.5px solid var(--border); border-radius: 1rem; padding: 1.5rem;">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">🎨</div>
+      <h3 style="font-weight: 700; margin-bottom: 0.5rem;">3. Apply Styles</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Resolved styles are applied as inline styles via <code>el.style</code>, and the class is removed.</p>
+    </div>
+    <div style="background: white; border: 1.5px solid var(--border); border-radius: 1rem; padding: 1.5rem;">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">👀</div>
+      <h3 style="font-weight: 700; margin-bottom: 0.5rem;">4. MutationObserver</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Call <code>ChaiCSS.observe()</code> to auto-process dynamically inserted elements too.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        PLAYGROUND            ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="section" id="playground">
+  <div class="section-label">Playground</div>
+  <div class="section-title">See it in action</div>
+  <p style="color: var(--muted); margin-bottom: 2rem;">These elements below were styled entirely using <code>chai-*</code> classes — processed by ChaiCSS on page load.</p>
+
+  <div class="playground">
+    <div class="playground-header">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="file-tab">demo.html</span>
+    </div>
+    <div class="playground-body">
+      <div class="code-pane">
+<pre><span class="cm">&lt;!-- Card --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"chai-bg-white
+       chai-p-6 chai-rounded-xl
+       chai-shadow-lg chai-w-full"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;h2</span> <span class="attr">class</span>=<span class="val">"chai-text-2xl
+         chai-font-bold
+         chai-text-gray"</span><span class="tag">&gt;</span>
+    Hello, ChaiCSS
+  <span class="tag">&lt;/h2&gt;</span>
+
+  <span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"chai-mt-2
+        chai-text-sm
+        chai-text-gray"</span><span class="tag">&gt;</span>
+    Utility classes → inline styles
+  <span class="tag">&lt;/p&gt;</span>
+
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"chai-flex
+         chai-gap-2 chai-mt-4"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="val">"chai-bg-amber
+           chai-text-white
+           chai-px-3 chai-py-1
+           chai-rounded-full
+           chai-text-xs
+           chai-font-semibold"</span><span class="tag">&gt;</span>
+      Tag
+    <span class="tag">&lt;/span&gt;</span>
+    <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="val">"chai-bg-teal
+           chai-text-white ..."</span><span class="tag">&gt;</span>
+      CSS
+    <span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></pre>
+      </div>
+
+      <div class="preview-pane">
+        <div class="preview-label">▶ Live Output</div>
+
+        <!-- DEMO 1: Card -->
+        <div class="chai-bg-white chai-p-6 chai-rounded-xl chai-shadow-lg chai-w-full">
+          <h2 class="chai-text-2xl chai-font-bold chai-text-slate">Hello, ChaiCSS ☕</h2>
+          <p class="chai-mt-2 chai-text-sm chai-text-gray">Utility classes → inline styles. No stylesheet.</p>
+          <div class="chai-flex chai-gap-2 chai-mt-4">
+            <span class="chai-bg-amber chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Utility</span>
+            <span class="chai-bg-teal chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">CSS</span>
+            <span class="chai-bg-indigo chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Zero Build</span>
+          </div>
+        </div>
+
+        <!-- DEMO 2: Button row -->
+        <div class="chai-flex chai-gap-2 chai-flex-wrap">
+          <button class="chai-bg-blue chai-text-white chai-px-4 chai-py-2 chai-rounded-lg chai-font-semibold chai-text-sm" style="border:none;cursor:pointer;">Primary</button>
+          <button class="chai-bg-white chai-text-blue chai-px-4 chai-py-2 chai-rounded-lg chai-font-semibold chai-text-sm chai-border chai-border-2" style="cursor:pointer;">Ghost</button>
+          <button class="chai-bg-rose chai-text-white chai-px-4 chai-py-2 chai-rounded-lg chai-font-semibold chai-text-sm" style="border:none;cursor:pointer;">Danger</button>
+        </div>
+
+        <!-- DEMO 3: Color swatches -->
+        <div class="chai-flex chai-gap-1">
+          <div class="chai-bg-red chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-red"></div>
+          <div class="chai-bg-orange chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-orange"></div>
+          <div class="chai-bg-amber chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-amber"></div>
+          <div class="chai-bg-green chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-green"></div>
+          <div class="chai-bg-cyan chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-cyan"></div>
+          <div class="chai-bg-blue chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-blue"></div>
+          <div class="chai-bg-violet chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-violet"></div>
+          <div class="chai-bg-pink chai-w-8 chai-h-8 chai-rounded-md" title="chai-bg-pink"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LIVE EDITOR ── -->
+  <div class="live-editor" id="live-editor">
+    <div class="live-editor-header">
+      <span>✏️ Live Editor</span>
+      <span class="live-badge">LIVE</span>
+    </div>
+    <div class="live-body">
+      <textarea id="live-input" placeholder="Type HTML with chai-* classes…">&lt;div class="chai-flex chai-flex-col chai-items-center chai-gap-4 chai-p-6 chai-bg-white chai-rounded-2xl chai-shadow-xl"&gt;
+  &lt;div class="chai-w-16 chai-h-16 chai-bg-amber chai-rounded-full chai-flex chai-items-center chai-justify-center"&gt;
+    &lt;span style="font-size:2rem"&gt;☕&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;h3 class="chai-text-xl chai-font-bold chai-text-slate"&gt;Chai Time&lt;/h3&gt;
+  &lt;p class="chai-text-sm chai-text-gray chai-text-center"&gt;Edit this code to see changes live!&lt;/p&gt;
+  &lt;button class="chai-bg-amber chai-text-white chai-px-6 chai-py-2 chai-rounded-lg chai-font-semibold" style="border:none;cursor:pointer"&gt;
+    Brew it →
+  &lt;/button&gt;
+&lt;/div&gt;</textarea>
+      <div id="live-preview"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        DEMO SHOWCASE         ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="section">
+  <div class="section-label">Components</div>
+  <div class="section-title">What you can build</div>
+
+  <div class="demo-grid">
+    <!-- Alert Card -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Alert</div>
+        <div class="chai-bg-green chai-p-4 chai-rounded-lg chai-flex chai-gap-3">
+          <span style="font-size:1.2rem">✅</span>
+          <div>
+            <div class="chai-text-white chai-font-semibold chai-text-sm">Success!</div>
+            <div class="chai-text-white chai-text-xs chai-mt-1" style="opacity:0.85">Your changes have been saved.</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-bg-green</span> chai-p-4 <span class="c">chai-rounded-lg</span>
+<span class="c">chai-flex</span> chai-gap-3</div>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Profile</div>
+        <div class="chai-flex chai-items-center chai-gap-3 chai-p-4 chai-bg-white chai-rounded-xl chai-shadow-md">
+          <div class="chai-w-12 chai-h-12 chai-bg-violet chai-rounded-full chai-flex chai-items-center chai-justify-center chai-font-bold chai-text-white">AR</div>
+          <div>
+            <div class="chai-font-semibold chai-text-slate">Aryan Mehta</div>
+            <div class="chai-text-xs chai-text-gray">Frontend Developer</div>
+          </div>
+          <div class="chai-ml-auto">
+            <span class="chai-bg-lime chai-text-white chai-text-xs chai-px-2 chai-py-1 chai-rounded-full" style="font-size:0.65rem;font-weight:600">ONLINE</span>
+          </div>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-flex</span> <span class="c">chai-items-center</span> chai-gap-3
+<span class="c">chai-rounded-xl</span> <span class="c">chai-shadow-md</span></div>
+    </div>
+
+    <!-- Stats Card -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Stats</div>
+        <div class="chai-grid chai-gap-2" style="grid-template-columns: repeat(3, 1fr)">
+          <div class="chai-bg-blue chai-p-3 chai-rounded-lg chai-text-center">
+            <div class="chai-text-white chai-font-bold chai-text-xl">48</div>
+            <div class="chai-text-white chai-text-xs" style="opacity:.8">Classes</div>
+          </div>
+          <div class="chai-bg-rose chai-p-3 chai-rounded-lg chai-text-center">
+            <div class="chai-text-white chai-font-bold chai-text-xl">0ms</div>
+            <div class="chai-text-white chai-text-xs" style="opacity:.8">Build</div>
+          </div>
+          <div class="chai-bg-amber chai-p-3 chai-rounded-lg chai-text-center">
+            <div class="chai-text-white chai-font-bold chai-text-xl">1</div>
+            <div class="chai-text-white chai-text-xs" style="opacity:.8">File</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-grid</span> chai-gap-2
+<span class="c">chai-bg-blue</span> <span class="c">chai-p-3</span> chai-rounded-lg</div>
+    </div>
+
+    <!-- Input Field -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Form Input</div>
+        <div class="chai-flex chai-flex-col chai-gap-1">
+          <label class="chai-text-sm chai-font-semibold chai-text-slate">Email address</label>
+          <input type="email" placeholder="you@example.com"
+            class="chai-p-3 chai-rounded-lg chai-border chai-text-sm"
+            style="outline:none;font-family:inherit" />
+          <p class="chai-text-xs chai-text-gray">We'll never share your email.</p>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-flex</span> <span class="c">chai-flex-col</span> chai-gap-1
+input: <span class="c">chai-p-3</span> <span class="c">chai-rounded-lg</span> <span class="c">chai-border</span></div>
+    </div>
+
+    <!-- Badge strip -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Badges</div>
+        <div class="chai-flex chai-flex-wrap chai-gap-2">
+          <span class="chai-bg-red chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Hot</span>
+          <span class="chai-bg-blue chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">New</span>
+          <span class="chai-bg-green chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Active</span>
+          <span class="chai-bg-amber chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Beta</span>
+          <span class="chai-bg-violet chai-text-white chai-px-3 chai-py-1 chai-rounded-full chai-text-xs chai-font-semibold">Pro</span>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-bg-red</span> <span class="c">chai-text-white</span>
+<span class="c">chai-px-3</span> <span class="c">chai-py-1</span> <span class="c">chai-rounded-full</span></div>
+    </div>
+
+    <!-- Progress-style card -->
+    <div class="demo-card">
+      <div class="demo-card-inner">
+        <div class="preview-label" style="margin-bottom:1rem">Typography</div>
+        <div>
+          <p class="chai-text-xs chai-text-gray chai-uppercase chai-tracking-wider chai-font-semibold chai-mb-1">subtitle</p>
+          <h2 class="chai-text-3xl chai-font-bold chai-text-slate chai-leading-tight">Big Heading</h2>
+          <p class="chai-mt-2 chai-text-sm chai-text-gray chai-leading-relaxed">Body text with <span class="chai-font-semibold chai-text-slate">semibold</span> and <span class="chai-underline">underline</span> examples.</p>
+        </div>
+      </div>
+      <div class="demo-card-code">
+<span class="c">chai-text-3xl</span> <span class="c">chai-font-bold</span>
+<span class="c">chai-tracking-wider</span> <span class="c">chai-leading-relaxed</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        CHEATSHEET            ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="section" id="cheatsheet">
+  <div class="section-label">Reference</div>
+  <div class="section-title">Utility Cheatsheet</div>
+
+  <div class="cheatsheet-grid">
+    <!-- Spacing -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">📐</span> Spacing</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-p-{n}</span><span class="cheat-val">padding: n×4px</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-px-{n}</span><span class="cheat-val">padding left + right</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-py-{n}</span><span class="cheat-val">padding top + bottom</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-pt/pr/pb/pl-{n}</span><span class="cheat-val">individual sides</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-m-{n}</span><span class="cheat-val">margin: n×4px</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-mx-auto</span><span class="cheat-val">margin: 0 auto</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-gap-{n}</span><span class="cheat-val">gap: n×4px</span></div>
+    </div>
+
+    <!-- Colors -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">🎨</span> Colors</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-bg-{color}</span><span class="cheat-val">background-color</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-text-{color}</span><span class="cheat-val">color</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-border-{color}</span><span class="cheat-val">border-color</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-bg-blue-500</span><span class="cheat-val">shade variant</span></div>
+      <div class="cheat-row" style="font-size:0.72rem;color:var(--muted);padding:0.5rem 1.25rem;">red orange amber yellow lime green teal cyan blue indigo violet purple pink rose gray slate white black</div>
+    </div>
+
+    <!-- Typography -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">✍️</span> Typography</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-text-{xs|sm|base|lg|xl|2xl…}</span><span class="cheat-val">font-size</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-font-{thin…black}</span><span class="cheat-val">font-weight</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-text-{left|center|right}</span><span class="cheat-val">text-align</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-leading-{tight…loose}</span><span class="cheat-val">line-height</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-tracking-{wide…widest}</span><span class="cheat-val">letter-spacing</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-uppercase / chai-lowercase</span><span class="cheat-val">text-transform</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-truncate</span><span class="cheat-val">ellipsis overflow</span></div>
+    </div>
+
+    <!-- Layout -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">📦</span> Layout</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-flex</span><span class="cheat-val">display: flex</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-flex-col</span><span class="cheat-val">flex-direction: column</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-items-center</span><span class="cheat-val">align-items: center</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-justify-between</span><span class="cheat-val">justify-content</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-grid</span><span class="cheat-val">display: grid</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-grid-cols-{n}</span><span class="cheat-val">grid template cols</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-hidden</span><span class="cheat-val">display: none</span></div>
+    </div>
+
+    <!-- Sizing -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">📏</span> Sizing</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-w-{n}</span><span class="cheat-val">width: n×4px</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-w-full</span><span class="cheat-val">width: 100%</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-w-1/2</span><span class="cheat-val">width: 50%</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-h-{n}</span><span class="cheat-val">height: n×4px</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-h-screen</span><span class="cheat-val">height: 100vh</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-min-h-screen</span><span class="cheat-val">min-height: 100vh</span></div>
+    </div>
+
+    <!-- Borders & Radius -->
+    <div class="cheat-card">
+      <div class="cheat-card-header"><span class="icon">🔲</span> Borders & Radius</div>
+      <div class="cheat-row"><span class="cheat-cls">chai-border</span><span class="cheat-val">1px solid #e5e7eb</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-border-{2|4|8}</span><span class="cheat-val">border-width</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-border-dashed</span><span class="cheat-val">border-style</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-rounded</span><span class="cheat-val">border-radius: 0.375rem</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-rounded-{sm|lg|xl|2xl|full}</span><span class="cheat-val">border-radius scale</span></div>
+      <div class="cheat-row"><span class="cheat-cls">chai-shadow-{sm|md|lg|xl|2xl}</span><span class="cheat-val">box-shadow scale</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        API REFERENCE         ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<section class="section">
+  <div class="section-label">JavaScript API</div>
+  <div class="section-title">Programmatic control</div>
+
+  <div style="display:grid;gap:1rem;margin-top:2rem;">
+    <div style="background:var(--code-bg);border-radius:1rem;padding:1.5rem;font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--code-text);line-height:2;">
+      <span style="color:#5e5040">// Auto-runs on DOMContentLoaded. Or call manually:</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">apply</span>();&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// Apply to entire document</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">apply</span>(container);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// Apply to specific element</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">observe</span>();&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// Watch for dynamic elements</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">applyTo</span>(el);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// Apply to one element only</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">parse</span>(<span style="color:#8fd8a0">"chai-p-4"</span>);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// → { padding: "16px" }</span><br>
+      <span style="color:#c88040">ChaiCSS</span>.<span style="color:#f5c97a">debug</span> = <span style="color:#ef9f70">true</span>;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5e5040">// Log warnings for unknown classes</span>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        FOOTER                ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<footer>
+  ☕ ChaiCSS — Built with pure JavaScript. No dependencies. No build step.<br>
+  <span style="opacity:0.5">© 2024 — Open Source</span>
+</footer>
+
+<!-- ── ChaiCSS Engine ── -->
+<script src="chai-css.js"></script>
+
+<!-- ── Live Editor ── -->
+<script>
+  const input  = document.getElementById("live-input");
+  const preview = document.getElementById("live-preview");
+
+  function runLivePreview() {
+    const html = input.value;
+    preview.innerHTML = html;
+    ChaiCSS.apply(preview);
+  }
+
+  input.addEventListener("input", runLivePreview);
+  runLivePreview();
+</script>
+
+</body>
+</html>
